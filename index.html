@@ -16,11 +16,11 @@
 <section class="page" id="p-reels"><div class="head"><h1>Reels</h1><button class="btn" onclick="document.getElementById('reelFile').click()">Upload Video</button></div><input class="hidden" id="reelFile" type="file" accept="video/*" onchange="previewReel(event)"><div class="card" id="reelList">Getting Started — learn to use Professional Bazar.</div></section>
 <section class="page" id="p-reselling"><div class="head"><h1>Reselling Marketplace</h1><button class="btn" onclick="openModal('productModal')">Add Product</button></div><div class="row" id="filters"></div><br><div class="grid products" id="products"></div></section>
 <section class="page" id="p-jobs"><div class="head"><h1>Micro Jobs</h1><button class="btn" onclick="openModal('jobModal')">Post a Job</button></div><div class="notice">No fake engagement, spam, deceptive reviews or artificial followers.</div><div class="grid" id="jobList"></div></section>
-<section class="page" id="p-profile"><div class="head"><h1>My Profile</h1><span class="pill pending" id="profileStatus">Not Verified</span></div><div class="card"><div class="row"><div class="avatar" id="profileAvatar">PB</div><div><h2 id="profileName">Guest User</h2><span class="muted">Professional Bazar Member</span></div></div></div><div class="grid two" style="margin-top:14px"><div class="card"><h3>Edit Profile</h3><div class="field"><label>Full Name</label><input id="editName"></div><div class="field"><label>Email Address</label><input id="editEmail" type="email" disabled></div><div class="field"><label>Mobile Number</label><input id="editPhone" placeholder="+8801XXXXXXXXX"></div><button class="btn" onclick="saveProfile()">Save Profile</button><button class="btn danger" style="margin-top:10px" onclick="logoutUser()">Sign Out</button></div><div class="card"><h3>My Network</h3><p>Followers: <b>0</b></p><p>Referrals: <b id="referrals">0</b></p><div class="field"><label>Your Referral Link</label><input id="refLink" readonly></div><button class="btn secondary" onclick="copyReferral()">Copy Referral Link</button></div></div></section>
+<section class="page" id="p-profile"><div class="head"><h1>My Profile</h1><span class="pill pending" id="profileStatus">Not Verified</span></div><div class="card"><div class="row"><div class="avatar" id="profileAvatar">PB</div><div><h2 id="profileName">Guest User</h2><label class="small muted" for="profilePhotoFile">Change profile photo</label><input id="profilePhotoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadProfilePhoto(event)" style="max-width:210px;font-size:12px"><span class="muted">Professional Bazar Member</span></div></div></div><div class="grid two" style="margin-top:14px"><div class="card"><h3>Edit Profile</h3><div class="field"><label>Full Name</label><input id="editName"></div><div class="field"><label>Email Address</label><input id="editEmail" type="email" disabled></div><div class="field"><label>Mobile Number</label><input id="editPhone" placeholder="+8801XXXXXXXXX"></div><button class="btn" onclick="saveProfile()">Save Profile</button><button class="btn danger" style="margin-top:10px" onclick="logoutUser()">Sign Out</button></div><div class="card"><h3>My Network</h3><p>Followers: <b>0</b></p><p>Referrals: <b id="referrals">0</b></p><div class="field"><label>Your Referral Link</label><input id="refLink" readonly></div><button class="btn secondary" onclick="copyReferral()">Copy Referral Link</button></div></div></section>
 <section class="page" id="p-dashboard"><div class="head"><h1>Dashboard</h1></div><div class="stats"><div class="card">Sales<div class="statval">৳ 0</div></div><div class="card">Profit<div class="statval">৳ 0</div></div><div class="card">Job Income<div class="statval">৳ 0</div></div><div class="card">Referral Commission<div class="statval">৳ 0</div></div></div><div class="card">Recent Activity<div id="activity" class="empty">Sign in to load activity.</div></div></section>
 <section class="page" id="p-wallet"><div class="head"><h1>Wallet & Withdrawals</h1></div><div class="card">Available Balance<div class="statval" id="walletBalance">৳ 0.00</div><p class="muted small">Only server-confirmed earnings are withdrawable.</p></div><div class="grid two" style="margin-top:14px"><div class="card"><h3>Request Withdrawal</h3><div class="field"><label>Payment Method</label><select id="withdrawMethod"><option>bKash</option><option>Nagad</option><option>Rocket</option></select></div><div class="field"><label>Account Number</label><input id="withdrawAccount"></div><div class="field"><label>Amount (BDT)</label><input id="withdrawAmount" type="number" min="1"></div><button class="btn" onclick="withdraw()">Submit Request</button></div><div class="card">Transaction History<div id="transactions" class="empty">No transactions.</div></div></div></section>
 <section class="page" id="p-orders"><div class="head"><h1>My Orders</h1></div><div class="card tablewrap"><table><thead><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody id="orderRows"><tr><td colspan="4">Sign in to view orders.</td></tr></tbody></table></div></section>
-<section class="page" id="p-verification"><div class="head"><h1>Identity Verification</h1><span class="pill pending" id="kycBadge">Not Submitted</span></div><div class="notice">NID documents are sensitive and must be stored privately.</div><div class="card"><div class="field"><label>Full Legal Name</label><input id="kycName"></div><div class="formgrid"><div class="field"><label>Phone</label><input id="kycPhone"></div><div class="field"><label>Date of Birth</label><input id="kycDob" type="date"></div><div class="field"><label>NID Number</label><input id="kycNid"></div><div class="field"><label>Father's Name</label><input id="kycFather"></div><div class="field"><label>Mother's Name</label><input id="kycMother"></div><div class="field"><label>Spouse Name</label><input id="kycSpouse"></div></div><div class="field"><label>NID Front</label><input id="nidFront" type="file" accept="image/*"></div><div class="field"><label>NID Back</label><input id="nidBack" type="file" accept="image/*"></div><div class="row"><button class="btn secondary" onclick="sendOtp()">Send OTP</button><input id="otp" placeholder="Enter OTP"><button class="btn secondary" onclick="verifyOtp()">Verify</button></div><p class="small muted">SMS provider must be configured on server.</p><label><input type="checkbox" id="kycConsent"> I confirm these details are accurate.</label><br><button class="btn" style="margin-top:12px" onclick="submitKyc()">Submit for Verification</button></div></section>
+<section class="page" id="p-verification"><div class="head"><h1>Identity Verification</h1><span class="pill pending" id="kycBadge">Not Submitted</span></div><div class="notice">NID documents are sensitive. This file uploads them with private per-user permissions. SMS OTP and administrator approval still require a secure backend and will not be falsely marked complete.</div><div class="card"><div class="field"><label>Full Legal Name</label><input id="kycName"></div><div class="formgrid"><div class="field"><label>Phone</label><input id="kycPhone"></div><div class="field"><label>Date of Birth</label><input id="kycDob" type="date"></div><div class="field"><label>NID Number</label><input id="kycNid"></div><div class="field"><label>Father's Name</label><input id="kycFather"></div><div class="field"><label>Mother's Name</label><input id="kycMother"></div><div class="field"><label>Spouse Name</label><input id="kycSpouse"></div></div><div class="field"><label>NID Front</label><input id="nidFront" type="file" accept="image/*"></div><div class="field"><label>NID Back</label><input id="nidBack" type="file" accept="image/*"></div><div class="row"><button class="btn secondary" onclick="sendOtp()">Send OTP</button><input id="otp" placeholder="Enter OTP"><button class="btn secondary" onclick="verifyOtp()">Verify</button></div><p class="small muted">SMS provider must be configured on server.</p><label><input type="checkbox" id="kycConsent"> I confirm these details are accurate.</label><br><button class="btn" style="margin-top:12px" onclick="submitKyc()">Submit for Verification</button></div></section>
 <section class="page" id="p-support"><div class="head"><h1>Help Center</h1></div><div class="grid two"><div class="card"><h3>FAQ</h3><p>Place orders through approved marketplace listings.</p><p>Verification is reviewed by an administrator.</p></div><div class="card"><h3>Ask Support</h3><div class="field"><textarea id="supportQuestion"></textarea></div><button class="btn" onclick="askSupport()">Send Question</button><p class="small muted">AI support needs a secured server endpoint.</p></div></div></section>
 <section class="page" id="p-notifications"><div class="head"><h1>Notifications</h1></div><div class="card" id="notificationList">No notifications.</div></section><section class="page" id="p-admin"><div class="head"><h1>Admin Console</h1></div><div class="notice">Admin actions must be authorized by the backend.</div><div class="card" id="adminContent">Sign in with an authorized administrator account.</div></section><section class="page" id="p-policies"><div class="head"><h1>Policies</h1></div><div class="card"><h3>Marketplace Rules</h3><p>Prohibited, counterfeit or unlawful listings are not allowed.</p><h3>Commission</h3><p>Platform commission: 10% of eligible completed sales, subject to seller terms.</p></div></section>
 </main></div>
@@ -28,7 +28,7 @@
 <div class="modal" id="authModal" onclick="if(event.target===this)closeModal('authModal')"><div class="modalbox authbox"><div class="head"><h2 id="authTitle">Sign In</h2><button class="iconbtn" onclick="closeModal('authModal')">✕</button></div><div class="authswitch"><button class="btn secondary" id="loginTab" onclick="setAuthMode('login')">Sign In</button><button class="btn secondary" id="registerTab" onclick="setAuthMode('register')">Create Account</button></div><div class="field hidden" id="authNameField"><label>Full Name</label><input id="authName" autocomplete="name"></div><div class="field"><label>Email Address</label><input id="authEmail" type="email" autocomplete="email" required></div><div class="field"><label>Password (minimum 8 characters)</label><input id="authPassword" type="password" minlength="8" autocomplete="current-password" required></div><button class="btn" id="authSubmit" style="width:100%" onclick="submitAuth()">Sign In</button><button class="btn danger hidden" id="authLogout" style="width:100%;margin-top:10px" onclick="logoutUser()">Sign Out</button><p class="authhint" id="authMessage">Sign in to access your account.</p></div></div>
 <div class="modal" id="productModal"><div class="modalbox"><div class="head"><h2>Submit Product</h2><button class="iconbtn" onclick="closeModal('productModal')">✕</button></div><div class="field"><label>Product Name</label><input id="newProductName"></div><div class="field"><label>Description</label><textarea id="newProductDesc"></textarea></div><div class="formgrid"><div class="field"><label>Price (BDT)</label><input id="newProductPrice" type="number" min="1"></div><div class="field"><label>Category</label><select id="newProductCat"><option>Electronics</option><option>Fashion</option><option>Food</option><option>Cosmetics</option><option>Bags</option><option>Shoes</option><option>Home</option><option>Other</option></select></div></div><div class="field"><label>Product Image</label><input id="newProductImage" type="file" accept="image/*"></div><button class="btn" onclick="addProduct()">Submit for Approval</button></div></div>
 <div class="modal" id="jobModal"><div class="modalbox"><div class="head"><h2>Post a Job</h2><button class="iconbtn" onclick="closeModal('jobModal')">✕</button></div><div class="field"><label>Job Title</label><input id="newJobTitle"></div><div class="field"><label>Instructions</label><textarea id="newJobDesc"></textarea></div><div class="field"><label>Reward</label><input id="newJobPay" type="number" min="1"></div><button class="btn" onclick="postJob()">Submit Job for Review</button></div></div>
-<div class="toast" id="toast"></div><script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<div class="toast" id="toast"></div><script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
 <script>
 const CONFIG={endpoint:"https://nyc.cloud.appwrite.io/v1",projectId:"6aea58b2002a41210e99",databaseId:"6aff4d7c003ab6b9eab8",storageBucketId:"6aff62870003c265efa4",backendUrl:"https://professionalbazar-backend.nyc.appwrite.run",commissionRate:.10};
 const TABLES={users:"6aff4e4f000d30647aae",profiles:"6aff5cdc00105f8899cf",products:"6b0067dd00363a395d67",orders:"6b008ab400142ac16f21"};
@@ -62,4 +62,89 @@ function withdraw(){if(!currentUser){openAuthModal();return}toast("Withdrawal ba
 function askSupport(){if(!document.getElementById("supportQuestion").value.trim()){toast("Enter your question.");return}toast("Support endpoint is not configured; question was not sent.")}
 function copyReferral(){let x=document.getElementById("refLink");if(!x.value){toast("Sign in to generate referral link.");return}navigator.clipboard?.writeText(x.value).then(()=>toast("Link copied.")).catch(()=>toast(x.value))}
 renderProducts();renderJobs();updateAuthUI();initAppwrite();
-</script></body></html>
+</script>
+<script>
+/* Professional Bazar profile + private KYC storage integration.
+   Keeps the existing Appwrite project/database/bucket. Never grants public access to NID files. */
+(function(){
+ const PROFILE_BUCKET=CONFIG.storageBucketId;
+ const MAX_IMAGE=5*1024*1024, MAX_NID=8*1024*1024;
+ const byId=id=>document.getElementById(id);
+ const privatePerms=()=>[Appwrite.Permission.read(Appwrite.Role.user(currentUser.$id)),Appwrite.Permission.update(Appwrite.Role.user(currentUser.$id)),Appwrite.Permission.delete(Appwrite.Role.user(currentUser.$id))];
+ async function uploadPrivate(file,label,max){
+   if(!file) throw new Error(label+' file নির্বাচন করুন।');
+   if(file.size>max) throw new Error(label+' ফাইলের সাইজ সীমার বেশি।');
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error(label+' শুধু JPG, PNG বা WEBP হতে হবে।');
+   const saved=await storage.createFile(PROFILE_BUCKET,Appwrite.ID.unique(),file,privatePerms());
+   return saved.$id;
+ }
+ async function savePrefs(prefs){
+   const old=await account.getPrefs().catch(()=>({}));
+   await account.updatePrefs({...old,...prefs});
+ }
+ window.uploadProfilePhoto=async function(ev){
+   if(!currentUser){openAuthModal();return;}
+   const file=ev.target.files&&ev.target.files[0]; if(!file)return;
+   try{
+     const id=await uploadPrivate(file,'Profile photo',MAX_IMAGE);
+     await savePrefs({pbProfileImageFileId:id});
+     const url=storage.getFileView(PROFILE_BUCKET,id);
+     ['profileAvatar','sideAvatar'].forEach(k=>{const el=byId(k);if(el){el.textContent='';el.style.backgroundImage=`url("${url}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';}});
+     toast('Profile photo private storage-এ আপলোড হয়েছে।');
+   }catch(err){toast(err.message||'ছবি আপলোড করা যায়নি।');}
+   finally{ev.target.value='';}
+ };
+ const oldSave=window.saveProfile;
+ window.saveProfile=async function(){
+   if(!currentUser){openAuthModal();return;}
+   const name=byId('editName').value.trim(), phone=byId('editPhone')?.value.trim()||'';
+   if(!name){toast('আপনার নাম লিখুন।');return;}
+   try{
+     await account.updateName(name);
+     await savePrefs({pbPhone:phone,pbProfileUpdatedAt:new Date().toISOString()});
+     currentUser=await account.get(); updateAuthUI();
+     toast('নাম ও ফোন নম্বর আপনার Appwrite account preferences-এ সংরক্ষিত হয়েছে।');
+   }catch(err){toast(err.message||'প্রোফাইল সংরক্ষণ করা যায়নি।');}
+ };
+ window.submitKyc=async function(){
+   if(!currentUser){openAuthModal();return;}
+   if(!byId('kycConsent')?.checked){toast('তথ্য সঠিক—এই সম্মতিটি দিন।');return;}
+   const front=byId('nidFront')?.files?.[0], back=byId('nidBack')?.files?.[0];
+   if(!front||!back){toast('NID-এর সামনের ও পেছনের ছবি দুটোই নির্বাচন করুন।');return;}
+   const name=byId('kycName').value.trim(),phone=byId('kycPhone').value.trim(),dob=byId('kycDob').value;
+   if(!name||!phone||!dob){toast('নাম, ফোন ও জন্মতারিখ পূরণ করুন।');return;}
+   let frontId=null,backId=null;
+   try{
+     frontId=await uploadPrivate(front,'NID Front',MAX_NID);
+     backId=await uploadPrivate(back,'NID Back',MAX_NID);
+     // Only file IDs and a non-approved local status are saved. NID number/family details are not stored in public tables.
+     await savePrefs({pbKycFrontFileId:frontId,pbKycBackFileId:backId,pbKycStatus:'documents_uploaded_backend_review_required',pbKycName:name,pbKycPhone:phone,pbKycDob:dob});
+     if(byId('kycBadge')){byId('kycBadge').textContent='Documents Uploaded — Review Required';byId('kycBadge').className='pill pending';}
+     if(byId('profileStatus')){byId('profileStatus').textContent='Review Required';byId('profileStatus').className='pill pending';}
+     if(byId('homeVerify'))byId('homeVerify').textContent='Review Required';
+     toast('NID ছবি ব্যক্তিগতভাবে আপলোড হয়েছে। OTP ও Admin approval এখনো সম্পন্ন হয়নি।');
+   }catch(err){
+     // If the second upload fails, remove the first private file to avoid an orphaned document.
+     if(frontId){try{await storage.deleteFile(PROFILE_BUCKET,frontId);}catch(_){}}
+     toast(err.message||'KYC ফাইল আপলোড ব্যর্থ হয়েছে।');
+   }
+ };
+ // Never simulate SMS delivery or OTP success from the browser.
+ window.sendOtp=function(){if(!currentUser){openAuthModal();return;}toast('OTP পাঠানো হয়নি: SMS provider ও server endpoint এখনো সেটআপ করা বাকি।');};
+ window.verifyOtp=function(){toast('OTP যাচাই হয়নি: secure server-side OTP endpoint প্রয়োজন।');};
+ const restorePrivatePhoto=async()=>{
+   if(!currentUser)return;
+   try{const prefs=await account.getPrefs();if(prefs.pbProfileImageFileId){const url=storage.getFileView(PROFILE_BUCKET,prefs.pbProfileImageFileId);['profileAvatar','sideAvatar'].forEach(k=>{const el=byId(k);if(el){el.textContent='';el.style.backgroundImage=`url("${url}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';}});}
+   if(prefs.pbPhone&&byId('editPhone'))byId('editPhone').value=prefs.pbPhone;
+   if(prefs.pbKycStatus&&byId('kycBadge')){byId('kycBadge').textContent='Documents Uploaded — Review Required';byId('kycBadge').className='pill pending';}
+   }catch(e){console.warn('Could not restore profile preferences',e);}
+ };
+ const originalInit=window.initAppwrite;
+ if(typeof originalInit==='function'){
+   // Appwrite init is already started by the original page script; restore after session becomes available.
+   const timer=setInterval(()=>{if(currentUser&&storage&&account){clearInterval(timer);restorePrivatePhoto();}},500);
+   setTimeout(()=>clearInterval(timer),15000);
+ }
+})();
+</script>
+</body></html>
