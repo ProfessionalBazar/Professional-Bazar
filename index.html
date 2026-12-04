@@ -52,7 +52,74 @@ function togglePasswordVisibility(){
   button.setAttribute("aria-pressed", String(show));
 }   
 function setAuthMode(mode){authMode=mode;let reg=mode==="register";document.getElementById("authNameField").classList.toggle("hidden",!reg);document.getElementById("authTitle").textContent=reg?"Create Account":"Sign In";document.getElementById("authSubmit").textContent=reg?"Register":"Sign In";document.getElementById("authPassword").autocomplete=reg?"new-password":"current-password";document.getElementById("authMessage").textContent=reg?"Create your account with email and password.":"Sign in to access your account."}
-async function submitAuth(){if(!account){toast("Appwrite is not ready. Check internet and reload.");return}let email=document.getElementById("authEmail").value.trim().toLowerCase(),password=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim(),btn=document.getElementById("authSubmit");if(!email||!document.getElementById("authEmail").checkValidity()||password.length<8){toast("Enter a valid email and password (8+ characters).");return}if(authMode==="register"&&!name){toast("Enter your full name.");return}btn.disabled=true;try{if(authMode==="register"){await account.create({userId:Appwrite.ID.unique(),name,email,password});try{await account.createEmailPasswordSession({email,password})}catch(e){setAuthMode("login");document.getElementById("authEmail").value=email;toast("Account created. Please sign in.");return}}else await account.createEmailPasswordSession({email,password});currentUser=await account.get();updateAuthUI();closeModal("authModal");toast(authMode==="register"?"Account created and signed in.":"Signed in successfully.");await loadProducts();await loadOrders()}catch(e){toast(e?.message||"Authentication failed.")}finally{btn.disabled=false;btn.textContent=authMode==="register"?"Register":"Sign In"}}
+async function submitAuth() {
+  if (!account) {
+    toast("Appwrite is not ready. Reload the page.");
+    return;
+  }
+
+  const emailInput = document.getElementById("authEmail");
+  const passwordInput = document.getElementById("authPassword");
+  const nameInput = document.getElementById("authName");
+  const btn = document.getElementById("authSubmit");
+
+  const email = emailInput?.value.trim().toLowerCase() || "";
+  const password = passwordInput?.value || "";
+  const name = nameInput?.value.trim() || "";
+
+  if (!email || !emailInput.checkValidity()) {
+    toast("Enter a valid email address.");
+    return;
+  }
+
+  if (!password || password.length < 8) {
+    toast("Password is missing or shorter than 8 characters.");
+    passwordInput?.focus();
+    return;
+  }
+
+  if (authMode === "register" && !name) {
+    toast("Enter your full name.");
+    nameInput?.focus();
+    return;
+  }
+
+  btn.disabled = true;
+
+  try {
+    if (authMode === "register") {
+      await account.create({
+        userId: Appwrite.ID.unique(),
+        name: name,
+        email: email,
+        password: password
+      });
+    }
+
+    await account.createEmailPasswordSession({
+      email: email,
+      password: password
+    });
+
+    currentUser = await account.get();
+    updateAuthUI();
+    closeModal("authModal");
+
+    toast(authMode === "register"
+      ? "Account created and signed in."
+      : "Signed in successfully.");
+
+    await loadProducts();
+    await loadOrders();
+
+  } catch (e) {
+    console.error("Authentication error:", e);
+    toast(e?.message || "Authentication failed.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === "register" ? "Register" : "Sign In";
+  }
+}
 async function logoutUser(){if(!account||!currentUser){closeModal("authModal");return}try{await account.deleteSession({sessionId:"current"});currentUser=null;updateAuthUI();document.getElementById("homeOrders").textContent="0";document.getElementById("orderRows").innerHTML='<tr><td colspan="4">Sign in to view orders.</td></tr>';closeModal("authModal");page("home");toast("Signed out.")}catch(e){toast(e?.message||"Could not sign out.")}}
 function productCard(p){let img=p.imageUrl||p.image||"";return `<article class="card product"><div class="prodimg">${img?`<img src="${esc(img)}" alt="${esc(p.name)}">`:`<span style="font-size:48px">${esc(p.emoji||"📦")}</span>`}</div><div class="prodbody"><span class="pill">${esc(p.category||"General")}</span><h3>${esc(p.name)}</h3><div class="price">৳ ${Number(p.price||0).toLocaleString("en-US")}</div><p class="small muted">${esc(p.sellerName||"Professional Bazar Seller")}</p><button class="btn secondary" style="width:100%" onclick="productAction('${esc(p.$id||"")}')">View Details</button></div></article>`}
 function renderProducts(){let a=productCache.length?productCache:demoProducts;document.getElementById("products").innerHTML=a.map(productCard).join("");document.getElementById("featured").innerHTML=a.slice(0,4).map(productCard).join("");let cats=["All",...new Set(a.map(p=>p.category||"Other"))];document.getElementById("filters").innerHTML=cats.map(c=>`<button class="iconbtn" onclick="filterCat('${esc(c)}')">${esc(c)}</button>`).join("")}function filterCat(c){let a=productCache.length?productCache:demoProducts;document.getElementById("products").innerHTML=a.filter(p=>c==="All"||(p.category||"Other")===c).map(productCard).join("")}
