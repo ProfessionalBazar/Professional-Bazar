@@ -122,27 +122,40 @@ async function login(){
 async function register(){try{let email=$('email').value.trim(),pw=$('password').value;if(!email||pw.length<8)throw Error('Enter email and password (minimum 8 characters)');await account.create(ID.unique(),email,pw);await account.createEmailPasswordSession(email,pw);await init();closeModal('authModal');toast('Account created')}catch(e){toast(e.message)}}
 async function logout(){try{await account.deleteSession('current')}catch(e){}user=null;$('authBtn').textContent='Login';profile();go('home');toast('Logged out')}
 function profile(){ $('profileName').textContent=user?.name||'Guest';$('profileEmail').textContent=user?.email||'Not logged in';if(user?.prefs?.profileImageId)$('avatar').innerHTML=`<img src="${fileUrl(user.prefs.profileImageId)}">`}
-async function savePhoto(e){
-  let f=e.target.files[0];
-  if(!f||!user)return;
+ async function savePhoto(e){
+  const f = e.target.files[0];
+
+  if(!f || !user) return;
+
   try{
-    let up=await storage.createFile({
-      bucketId:C.bucket,
-      fileId:ID.unique(),
-      file:f,
-      permissions:[
+    if(!f.type.startsWith('image/')){
+      throw new Error('Please select an image file');
+    }
+
+    const up = await storage.createFile({
+      bucketId: C.bucket,
+      fileId: ID.unique(),
+      file: f,
+      permissions: [
         Permission.read(Role.user(user.$id)),
         Permission.update(Role.user(user.$id))
       ]
     });
-    await account.updatePrefs({...user.prefs,profileImageId:up.$id});
-    user=await account.get();
+
+    await account.updatePrefs({
+      ...user.prefs,
+      profileImageId: up.$id
+    });
+
+    user = await account.get();
     profile();
+
     toast('Profile photo updated');
+
   }catch(x){
-    toast(x.message);
+    toast(x.message || 'Profile photo upload failed');
   }
-}  
+} 
 function openProduct(){if(!user){openModal('auth');return}openModal('product')}
 async function publishProduct(){try{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value),file=$('pImage').files[0];if(!name||price<=0||!Number.isInteger(stock)||stock<1||!file)throw Error('Enter product name, price, stock and image');let up=await storage.createFile(C.bucket,ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(user.$id)),Permission.delete(Role.user(user.$id))]);await api('/products/create','POST',{name,description:$('pDesc').value.trim(),price,stock,category:$('pCategory').value,imageId:up.$id});closeModal('productModal');toast('Product submitted for admin approval');loadProducts()}catch(e){toast(e.message)}}
 function orderProduct(id){if(!user){openModal('auth');return}$('orderPid').value=id;openModal('order')}
