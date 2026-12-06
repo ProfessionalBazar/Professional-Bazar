@@ -97,7 +97,19 @@ async function init(){try{user=await account.get()}catch(e){user=null}profile();
 async function jwt(){if(!user)throw Error('Please log in first');return (await account.createJWT()).jwt}
 async function api(path,method='GET',body){const token=await jwt(),r=await fetch(C.backend+path,{method,headers:{'Content-Type':'application/json','x-appwrite-user-jwt':token},body:body===undefined?undefined:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok||d.success===false)throw Error(d.message||d.error||`Request failed ${r.status}`);return d}
 function rows(d,k){return Array.isArray(d)?d:(d?.[k]||d?.rows||d?.data||d?.items||[])}
-function fileUrl(id){try{return id?storage.getFileView(C.bucket,id):''}catch(e){return ''}}
+function fileUrl(id) {
+  if (!id) return '';
+
+  try {
+    return storage.getFileView({
+      bucketId: C.bucket,
+      fileId: id
+    });
+  } catch (e) {
+    console.error('File URL error:', e);
+    return '';
+  }
+}
 function draw(el,items){if(!items.length){el.innerHTML='<div class="empty">No approved products available yet.</div>';return}el.innerHTML=items.map(p=>{let id=p.$id||p.id||'',img=fileUrl(p.imageId);return `<article class="card"><div class="photo">${img?`<img src="${img}" alt="${esc(p.name)}">`:'🛍️'}</div><div class="body"><h3>${esc(p.name||'Product')}</h3><div class="price">৳ ${Number(p.price||0).toLocaleString()}</div><p class="muted">${esc(p.category||'General')}</p><button class="btn primary" style="width:100%" onclick="orderProduct('${esc(id)}')">Order</button></div></article>`}).join('')}
 async function loadProducts(){try{let r=await fetch(C.backend+'/products/public'),d=await r.json();if(!r.ok)throw Error('Could not load products');products=rows(d,'products');draw($('homeProducts'),products.slice(0,8));draw($('products'),products)}catch(e){$('homeProducts').innerHTML=$('products').innerHTML='<div class="empty">Products could not load. Please refresh.</div>'}}
 async function login(){
@@ -122,40 +134,52 @@ async function login(){
 async function register(){try{let email=$('email').value.trim(),pw=$('password').value;if(!email||pw.length<8)throw Error('Enter email and password (minimum 8 characters)');await account.create(ID.unique(),email,pw);await account.createEmailPasswordSession(email,pw);await init();closeModal('authModal');toast('Account created')}catch(e){toast(e.message)}}
 async function logout(){try{await account.deleteSession('current')}catch(e){}user=null;$('authBtn').textContent='Login';profile();go('home');toast('Logged out')}
 function profile(){ $('profileName').textContent=user?.name||'Guest';$('profileEmail').textContent=user?.email||'Not logged in';if(user?.prefs?.profileImageId)$('avatar').innerHTML=`<img src="${fileUrl(user.prefs.profileImageId)}">`}
- async function savePhoto(e){
-  const f = e.target.files[0];
+async function savePhoto(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-  if(!f || !user) return;
+  if (!user) {
+    toast('Please login first');
+    return;
+  }
 
-  try{
-    if(!f.type.startsWith('image/')){
-      throw new Error('Please select an image file');
+  try {
+    if (!file.type.startsWith('image/')) {
+      throw Error('Please select a valid image');
     }
 
-    const up = await storage.createFile({
+    if (file.size > 5 * 1024 * 1024) {
+      throw Error('Image must be smaller than 5 MB');
+    }
+
+    const uploaded = await storage.createFile({
       bucketId: C.bucket,
       fileId: ID.unique(),
-      file: f,
+      file: file,
       permissions: [
         Permission.read(Role.user(user.$id)),
-        Permission.update(Role.user(user.$id))
+        Permission.update(Role.user(user.$id)),
+        Permission.delete(Role.user(user.$id))
       ]
     });
 
     await account.updatePrefs({
-      ...user.prefs,
-      profileImageId: up.$id
+      prefs: {
+        ...(user.prefs || {}),
+        profileImageId: uploaded.$id
+      }
     });
 
     user = await account.get();
     profile();
 
-    toast('Profile photo updated');
+    toast('Profile picture uploaded successfully');
 
-  }catch(x){
-    toast(x.message || 'Profile photo upload failed');
+  } catch (error) {
+    console.error('Profile upload error:', error);
+    toast(error.message || 'Profile upload failed');
   }
-} 
+}
 function openProduct(){if(!user){openModal('auth');return}openModal('product')}
 async function publishProduct(){try{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value),file=$('pImage').files[0];if(!name||price<=0||!Number.isInteger(stock)||stock<1||!file)throw Error('Enter product name, price, stock and image');let up=await storage.createFile(C.bucket,ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(user.$id)),Permission.delete(Role.user(user.$id))]);await api('/products/create','POST',{name,description:$('pDesc').value.trim(),price,stock,category:$('pCategory').value,imageId:up.$id});closeModal('productModal');toast('Product submitted for admin approval');loadProducts()}catch(e){toast(e.message)}}
 function orderProduct(id){if(!user){openModal('auth');return}$('orderPid').value=id;openModal('order')}
@@ -163,7 +187,42 @@ async function submitOrder(){try{let customerName=$('buyerName').value.trim(),ph
 async function loadOrders(){if(!user){$('ordersList').textContent='Please log in to view orders.';return}try{let d=await api('/orders/my-orders'),a=rows(d,'orders');$('ordersList').innerHTML=a.length?'<div class="tablewrap"><table><tr><th>Order ID</th><th>Total</th><th>Status</th></tr>'+a.map(o=>`<tr><td>${esc(o.$id||o.id)}</td><td>৳ ${Number(o.totalAmount||o.total||0)}</td><td><span class="status">${esc(o.status||o.orderStatus||'Pending')}</span></td></tr>`).join('')+'</table></div>':'<div class="empty">No orders found.</div>'}catch(e){$('ordersList').textContent=e.message}}
 async function loadPending(){if(!user){$('pendingList').textContent='Please log in as administrator.';return}if(user.$id!==C.admin){$('pendingList').textContent='Administrator access only.';return}try{let d=await api('/admin/products/pending'),a=rows(d,'products');$('pendingList').innerHTML=a.length?a.map(p=>`<div class="panel"><b>${esc(p.name)}</b><p>৳ ${esc(p.price)}</p><button class="btn primary" onclick="review('${esc(p.$id||p.id)}','approve')">Approve</button> <button class="btn" onclick="review('${esc(p.$id||p.id)}','reject')">Reject</button></div>`).join(''):'<div class="empty">No pending products.</div>'}catch(e){$('pendingList').textContent=e.message}}
 async function review(id,action){try{await api(`/admin/products/${encodeURIComponent(id)}/${action}`,'POST',{});toast('Product '+action+'d');loadPending();loadProducts()}catch(e){toast(e.message)}}
-async function sendOtp(){try{let phone=$('kPhone').value.trim();if(!phone)throw Error('Enter phone number');let d=await api('/otp/send','POST',{phone,purpose:'kyc'});$('kycMsg').textContent=d.testCode?`TEST OTP: ${d.testCode}. No SMS was sent.`:(d.message||'OTP request sent')}catch(e){toast(e.message)}}
+async function sendOtp() {
+  try {
+    if (!user) {
+      throw new Error('Please login first');
+    }
+
+    const phone = $('kPhone').value.trim();
+
+    if (!/^01[3-9]\d{8}$/.test(phone)) {
+      throw new Error('Enter a valid Bangladesh phone number');
+    }
+
+    verifiedPhone = '';
+
+    $('kycMsg').textContent = 'Sending OTP...';
+
+    const response = await api('/otp/send', 'POST', {
+      phone: phone,
+      purpose: 'kyc'
+    });
+
+    if (!response.success) {
+      throw new Error(response.message || 'OTP sending failed');
+    }
+
+    $('kycMsg').textContent = response.testCode
+      ? 'TEST OTP: ' + response.testCode + ' (SMS not sent)'
+      : 'OTP sent successfully. Please check your phone.';
+
+    toast('OTP request successful');
+
+  } catch (error) {
+    $('kycMsg').textContent = error.message;
+    toast(error.message);
+  }
+}
 async function verifyOtp(){try{let phone=$('kPhone').value.trim(),code=$('kOtp').value.trim();if(!phone||!code)throw Error('Enter phone and OTP');let d=await api('/otp/verify','POST',{phone,code,purpose:'kyc'});$('kycMsg').textContent=d.message||'OTP verified';toast('OTP verification successful')}catch(e){toast(e.message)}}
 async function submitKyc(){try{if(!user)throw Error('Please log in');let front=$('nidFront').files[0],back=$('nidBack').files[0];if(!front||!back)throw Error('Select both NID images');let fullName=$('kName').value.trim(),phone=$('kPhone').value.trim(),dateOfBirth=$('kDob').value;if(!fullName||!phone||!dateOfBirth)throw Error('Complete name, phone and date of birth');let [f,b]=await Promise.all([storage.createFile(C.bucket,ID.unique(),front,[Permission.read(Role.user(user.$id))]),storage.createFile(C.bucket,ID.unique(),back,[Permission.read(Role.user(user.$id))])]);let d=await api('/kyc/submit','POST',{fullName,phone,dateOfBirth,fatherName:$('kFather').value.trim(),motherName:$('kMother').value.trim(),spouseName:$('kSpouse').value.trim(),nidFrontFileId:f.$id,nidBackFileId:b.$id});$('kycMsg').textContent=d.message||'KYC submitted for review';toast('KYC submitted')}catch(e){toast(e.message)}}
 async function kycStatus(){if(!user)return;try{let d=await api('/kyc/my-status');let s=d.status||d.application?.status||'Pending / not submitted';$('kycMsg').textContent='Verification status: '+s;$('verifyState').textContent='Verification: '+s}catch(e){$('kycMsg').textContent=e.message}}
