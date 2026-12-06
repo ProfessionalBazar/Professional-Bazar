@@ -127,7 +127,34 @@ async function sendOtp(){try{let phone=$('kPhone').value.trim();if(!phone)throw 
 async function verifyOtp(){try{let phone=$('kPhone').value.trim(),code=$('kOtp').value.trim();if(!phone||!code)throw Error('Enter phone and OTP');let d=await api('/otp/verify','POST',{phone,code,purpose:'kyc'});$('kycMsg').textContent=d.message||'OTP verified';toast('OTP verification successful')}catch(e){toast(e.message)}}
 async function submitKyc(){try{if(!user)throw Error('Please log in');let front=$('nidFront').files[0],back=$('nidBack').files[0];if(!front||!back)throw Error('Select both NID images');let fullName=$('kName').value.trim(),phone=$('kPhone').value.trim(),dateOfBirth=$('kDob').value;if(!fullName||!phone||!dateOfBirth)throw Error('Complete name, phone and date of birth');let [f,b]=await Promise.all([storage.createFile(C.bucket,ID.unique(),front,[Permission.read(Role.user(user.$id))]),storage.createFile(C.bucket,ID.unique(),back,[Permission.read(Role.user(user.$id))])]);let d=await api('/kyc/submit','POST',{fullName,phone,dateOfBirth,fatherName:$('kFather').value.trim(),motherName:$('kMother').value.trim(),spouseName:$('kSpouse').value.trim(),nidFrontFileId:f.$id,nidBackFileId:b.$id});$('kycMsg').textContent=d.message||'KYC submitted for review';toast('KYC submitted')}catch(e){toast(e.message)}}
 async function kycStatus(){if(!user)return;try{let d=await api('/kyc/my-status');let s=d.status||d.application?.status||'Pending / not submitted';$('kycMsg').textContent='Verification status: '+s;$('verifyState').textContent='Verification: '+s}catch(e){$('kycMsg').textContent=e.message}}
-function searchProducts(){let q=$('search').value.toLowerCase();go('products');draw($('products'),products.filter(p=>`${p.name||''} ${p.description||''} ${p.category||''}`.toLowerCase().includes(q)))}
+function searchProducts(){
+  const input=$('search');
+  const q=input.value.trim().toLowerCase();
+
+  go('products');
+
+  if(!q){
+    draw($('products'),products);
+    return;
+  }
+
+  const results=products.filter(p=>{
+    const text=[
+      p.name,
+      p.description,
+      p.category
+    ].join(' ').toLowerCase();
+
+    return text.includes(q);
+  });
+
+  if(results.length){
+    draw($('products'),results);
+  }else{
+    $('products').innerHTML=
+      '<div class="empty">No matching products found. কোনো পণ্য পাওয়া যায়নি।</div>';
+  }
+}  
 const dict={'Welcome to Professional Bazar':'Professional Bazar-এ স্বাগতম','Your trusted online marketplace.':'আপনার বিশ্বস্ত অনলাইন মার্কেটপ্লেস।','Explore Products →':'পণ্য দেখুন →','Featured Products':'বিশেষ পণ্যসমূহ','View all':'সব দেখুন','Marketplace Products':'মার্কেটপ্লেসের পণ্য','My Orders':'আমার অর্ডার','My Profile':'আমার প্রোফাইল','Account Verification':'অ্যাকাউন্ট যাচাইকরণ','Full Name':'পুরো নাম','Phone Number':'ফোন নম্বর','Date of Birth':'জন্মতারিখ',"Father's Name":'পিতার নাম',"Mother's Name":'মাতার নাম','Spouse Name (if applicable)':'স্বামী/স্ত্রীর নাম','NID Front Image':'NID-এর সামনের ছবি','NID Back Image':'NID-এর পেছনের ছবি','OTP Code':'OTP কোড','Send / Get Test OTP':'টেস্ট OTP নিন','Verify OTP':'OTP যাচাই করুন','Submit for Review':'পর্যালোচনার জন্য জমা দিন','Check Status':'অবস্থা দেখুন','Support':'সাপোর্ট','Policies':'নীতিমালা','Login':'লগইন','Create Account':'অ্যাকাউন্ট তৈরি করুন','Change Photo':'ছবি পরিবর্তন','Logout':'লগআউট','Search products / পণ্য খুঁজুন':'পণ্য খুঁজুন','Publish Product':'পণ্য প্রকাশ করুন','Product Name':'পণ্যের নাম','Price (৳)':'দাম (৳)','Stock':'স্টক','Category':'ক্যাটাগরি','Product Image':'পণ্যের ছবি','Description':'বিবরণ','Submit for Admin Approval':'অ্যাডমিন অনুমোদনের জন্য জমা দিন','Customer Name':'ক্রেতার নাম','Delivery Address':'ডেলিভারির ঠিকানা','Quantity':'পরিমাণ','Payment Method':'পেমেন্ট পদ্ধতি','Confirm Order':'অর্ডার নিশ্চিত করুন','Place Order':'অর্ডার করুন'};
 let lang=localStorage.getItem('pb_language')||'en';
 function applyLang(){document.querySelectorAll('[data-en]').forEach(el=>el.textContent=lang==='bn'?(dict[el.dataset.en]||el.dataset.en):el.dataset.en);$('langBtn').textContent=lang==='en'?'বাংলা':'English';localStorage.setItem('pb_language',lang)}
