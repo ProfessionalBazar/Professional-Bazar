@@ -63,7 +63,34 @@ const C={endpoint:'https://nyc.cloud.appwrite.io/v1',project:'6aea58b2002a41210e
 const {Client,Account,Storage,ID,Permission,Role}=Appwrite,client=new Client().setEndpoint(C.endpoint).setProject(C.project),account=new Account(client),storage=new Storage(client);let user=null,products=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>$('toast').classList.remove('show'),3000)}
-function openModal(id){$(id+'Modal').classList.add('show')}function closeModal(id){$(id).classList.remove('show')}function toggleMenu(){$('menuPanel').classList.toggle('show')}
+function openModal(id){
+  $(id+'Modal').classList.add('show');
+}
+
+function closeModal(id){
+  $(id).classList.remove('show');
+}
+
+function toggleMenu(){
+  $('menuPanel').classList.toggle('show');
+}
+
+function togglePassword(){
+  const input = $('password');
+  const eye = $('passwordEye');
+
+  if(!input || !eye) return;
+
+  if(input.type === 'password'){
+    input.type = 'text';
+    eye.textContent = '🙈';
+    eye.setAttribute('aria-label','Hide password');
+  }else{
+    input.type = 'password';
+    eye.textContent = '👁️';
+    eye.setAttribute('aria-label','Show password');
+  }
+}  
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('p-'+p).classList.add('active');$('menuPanel').classList.remove('show');if(p==='orders')loadOrders();if(p==='admin')loadPending();if(p==='profile')profile();if(p==='kyc')kycStatus();window.scrollTo(0,0)}
 function feature(title,desc){$('featureTitle').textContent=title;$('featureDesc').textContent=desc;go('feature')}
 async function init(){try{user=await account.get()}catch(e){user=null}profile();$('authBtn').textContent=user?'Account':'Login';await loadProducts()}
