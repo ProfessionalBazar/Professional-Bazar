@@ -164,11 +164,9 @@ async function savePhoto(e) {
     });
 
     await account.updatePrefs({
-      prefs: {
-        ...(user.prefs || {}),
-        profileImageId: uploaded.$id
-      }
-    });
+  ...(user.prefs || {}),
+  profileImageId: uploaded.$id
+});
 
     user = await account.get();
     profile();
