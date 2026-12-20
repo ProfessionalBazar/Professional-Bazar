@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.json">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Professional Bazar">
@@ -136,4 +136,14 @@ function toggleLanguage(){applyLanguage(currentLanguage==='en'?'bn':'en')}
 const languageObserver=new MutationObserver(()=>{if(currentLanguage==='bn'){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.nodeValue.trim())node.nodeValue=translateValue(node.nodeValue,'bn')}}});
 languageObserver.observe(document.body,{childList:true,subtree:true});
 (async()=>{await initUser();await loadProducts()})();applyLanguage(currentLanguage);
-</script></body></html>
+</script>
+<script>
+// Professional Bazar PWA service worker registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+      .catch(function (error) { console.warn('PWA service worker registration failed:', error); });
+  });
+}
+</script>
+</body></html>
