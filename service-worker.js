@@ -1,11 +1,26 @@
 /* Professional Bazar PWA service worker */
-const CACHE_NAME = 'professional-bazar-shell-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './assets/pwa-icon-192.png', './assets/pwa-icon-512.png'];
+const CACHE_NAME = 'professional-bazar-shell-v2';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './apple-touch-icon.png',
+  './assets/pwa-icon-192.png',
+  './assets/pwa-icon-512.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    await Promise.all(
+      APP_SHELL.map(async (asset) => {
+        try {
+          await cache.add(asset);
+        } catch (err) {
+          console.warn('Skipped precache asset:', asset, err);
+        }
+      })
+    );
     await self.skipWaiting();
   })());
 });
@@ -13,7 +28,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('professional-bazar-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(
+      keys
+        .filter((key) => key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
     await self.clients.claim();
   })());
 });
@@ -22,6 +41,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+
   // Never cache backend/API requests or third-party content, including account data.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/')) return;
@@ -42,9 +62,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache only the app's own install assets; use network for all other requests.
+  // Network-first for manifest & icons so updated icons replace stale cached copies.
   const path = url.pathname;
-  if (/\/(manifest\.json|pwa-icon-(192|512)\.png)$/.test(path)) {
-    event.respondWith((async () => (await caches.match(request)) || fetch(request))());
+  if (/\/(manifest\.json|apple-touch-icon\.png|pwa-icon-(192|512)\.png)$/.test(path)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          await cache.put(request, fresh.clone());
+          return fresh;
+        }
+      } catch (error) {
+        // Fall back to cached copy if offline.
+      }
+      return (await caches.match(request)) || fetch(request);
+    })());
   }
 });
