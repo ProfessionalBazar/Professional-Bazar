@@ -1,30 +1,334 @@
-<div class="ai-wrap">
-  <div class="ai-topbar">
-    <div>
-      <h2 id="aiTitle">Professional Bazar Smart Assistant</h2>
-      <p id="aiSubtitle">Ask about accounts, OTP, products, orders, payments, or seller verification.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professional Bazar - AI Manager</title>
+  <style>
+    :root {
+      --bg: #111114;
+      --panel: #19191e;
+      --panel-2: #222229;
+      --border: #31313b;
+      --text: #f3f4f6;
+      --muted: #a1a1aa;
+      --red: #b91c1c;
+      --red-hover: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #0b0b0d;
+      border-bottom: 2px solid var(--red);
+    }
+    .brand { font-weight: 700; color: #ef4444; font-size: 14px; margin-right: auto; }
+    .top-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .top-btn.primary { background: var(--red); border-color: var(--red); }
+
+    /* Main layout */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 12px 76px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .header-box h1 { margin: 0; font-size: 20px; }
+    .header-box p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* Compact AI Manager box */
+    .ai-compact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .ai-compact strong { color: #fca5a5; }
+
+    /* Large Chat List */
+    .chat-list {
+      flex: 1;
+      min-height: 360px;
+      max-height: 62vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0c0c0f;
+      border: 1px solid var(--border);
+    }
+    .msg {
+      max-width: 84%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .msg.user { align-self: flex-end; background: var(--red); color: #fff; }
+    .msg.bot { align-self: flex-start; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* Composer */
+    .label { font-size: 13px; color: var(--muted); }
+    textarea {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn.send { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn.send:hover { background: var(--red-hover); }
+    .btn.clear { background: var(--panel-2); color: var(--text); }
+    .note { margin: 0; font-size: 12px; color: var(--muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #0b0b0d;
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Professional Bazar</span>
+    <button class="top-btn primary" type="button" data-tab="search">Search</button>
+    <button class="top-btn" id="langBtn" type="button">বাংলা</button>
+    <button class="top-btn" type="button" data-tab="account">Account</button>
+    <button class="top-btn" type="button" data-tab="seller">Seller Center</button>
+  </header>
+
+  <main class="main">
+    <section class="header-box">
+      <h1 id="title">Professional Bazar Smart Assistant</h1>
+      <p id="subtitle">Ask about accounts, OTP, products, orders, payments, or seller verification.</p>
+    </section>
+
+    <section class="ai-compact">
+      <div><strong>AI Manager:</strong> <span id="welcome">Assalamu Alaikum! Welcome to Professional Bazar.</span></div>
+      <span id="modeBadge" style="font-size:11px;color:#a1a1aa;">EN / BN</span>
+    </section>
+
+    <section class="chat-list" id="chatList" aria-live="polite"></section>
+
+    <label class="label" for="questionInput" id="label">Your question</label>
+    <textarea id="questionInput" placeholder="Write your question..."></textarea>
+
+    <div class="actions">
+      <button class="btn send" id="sendBtn" type="button">Send Message</button>
+      <button class="btn clear" id="clearBtn" type="button">Clear Chat</button>
     </div>
-    <button id="langToggle" type="button">বাংলা</button>
-  </div>
 
-  <!-- Compact welcome box -->
-  <div class="ai-welcome" id="welcomeBox">
-    <strong>AI Manager:</strong>
-    <span id="welcomeText">Assalamu Alaikum! Welcome to Professional Bazar. How can I help?</span>
-  </div>
+    <p class="note" id="note">
+      Note: This version provides rule-based assistance and is not yet connected to a generative AI model.
+    </p>
+  </main>
 
-  <!-- Bigger chat list -->
-  <div class="chat-list" id="chatList" aria-live="polite"></div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" type="button" data-tab="home">Home</button>
+    <button class="nav-btn" type="button" data-tab="products">Products</button>
+    <button class="nav-btn" type="button" data-tab="orders">Orders</button>
+    <button class="nav-btn" type="button" data-tab="profile">Profile</button>
+    <button class="nav-btn" type="button" data-tab="seller">Seller</button>
+    <button class="nav-btn active" type="button" data-tab="ai">AI Manager</button>
+  </nav>
 
-  <label for="questionInput" id="inputLabel">Your question</label>
-  <textarea id="questionInput" rows="2" placeholder="Write your question..."></textarea>
+  <script>
+    const STORAGE_KEY = "pb_ai_manager_chat_v1";
+    const UI = {
+      en: {
+        toggle: "বাংলা",
+        title: "Professional Bazar Smart Assistant",
+        subtitle: "Ask about accounts, OTP, products, orders, payments, or seller verification.",
+        welcome: "Assalamu Alaikum! Welcome to Professional Bazar.",
+        label: "Your question",
+        placeholder: "Write your question...",
+        send: "Send Message",
+        clear: "Clear Chat",
+        note: "Note: This version provides rule-based assistance and is not yet connected to a generative AI model."
+      },
+      bn: {
+        toggle: "English",
+        title: "প্রফেশনাল বাজার স্মার্ট অ্যাসিস্ট্যান্ট",
+        subtitle: "অ্যাকাউন্ট, OTP, পণ্য, অর্ডার, পেমেন্ট বা Seller Verification সম্পর্কে প্রশ্ন করুন।",
+        welcome: "আসসালামু আলাইকুম! Professional Bazar-এ আপনাকে স্বাগতম।",
+        label: "আপনার প্রশ্ন",
+        placeholder: "আপনার প্রশ্ন লিখুন...",
+        send: "মেসেজ পাঠান",
+        clear: "চ্যাট মুছুন",
+        note: "নোট: এই সংস্করণে AI Manager নিয়মভিত্তিক সহায়তা দেয়; এটি এখনো কোনো জেনারেটিভ AI মডেলের সঙ্গে সংযুক্ত নয়।"
+      }
+    };
 
-  <div class="actions">
-    <button id="sendBtn" type="button">Send Message</button>
-    <button id="clearBtn" type="button">Clear Chat</button>
-  </div>
+    let uiLang = "en";
+    let messages = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
+      { role: "bot", text: "Assalamu Alaikum! How can I help you today? / কীভাবে সাহায্য করতে পারি?" }
+    ];
 
-  <p class="ai-note" id="aiNote">
-    Note: This version provides rule-based assistance and is not yet connected to a generative AI model.
-  </p>
-</div>
+    const els = {
+      langBtn: document.getElementById("langBtn"),
+      title: document.getElementById("title"),
+      subtitle: document.getElementById("subtitle"),
+      welcome: document.getElementById("welcome"),
+      label: document.getElementById("label"),
+      input: document.getElementById("questionInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      note: document.getElementById("note"),
+      chatList: document.getElementById("chatList")
+    };
+
+    function detectLanguage(text) {
+      if (/[\u0980-\u09FF]/.test(text)) return "bn";
+      if (/\b(kemon|ki|koto|amar|apnar|lagbe|taka|tk|accha|kobe|keno|vhalo|bhalo)\b/i.test(text)) return "bn";
+      return "en";
+    }
+
+    function generateReply(text) {
+      const lang = detectLanguage(text);
+      const q = text.toLowerCase();
+
+      if (q.includes("otp")) {
+        return lang === "bn"
+          ? "OTP না পেলে নম্বর যাচাই করুন এবং কিছুক্ষণ পর আবার চেষ্টা করুন।"
+          : "If OTP didn't arrive, verify your number and retry after a short wait.";
+      }
+      if (q.includes("order") || q.includes("অর্ডার")) {
+        return lang === "bn"
+          ? "অর্ডারের সর্বশেষ আপডেট দেখতে নিচের Orders ট্যাব ওপেন করুন।"
+          : "Open the Orders tab below to check your latest order status.";
+      }
+      if (q.includes("seller") || q.includes("সেলার") || q.includes("verify")) {
+        return lang === "bn"
+          ? "Seller Verification-এর জন্য Seller Center থেকে প্রয়োজনীয় তথ্য ও ডকুমেন্ট জমা দিন।"
+          : "For seller verification, submit your required details and documents in Seller Center.";
+      }
+      if (q.includes("payment") || q.includes("পেমেন্ট") || q.includes("refund")) {
+        return lang === "bn"
+          ? "পেমেন্ট বা রিফান্ড সংক্রান্ত ট্রানজেকশন আইডি দিলে দ্রুত যাচাই করা সহজ হয়।"
+          : "Share your transaction ID for faster payment or refund verification.";
+      }
+      return lang === "bn"
+        ? "আপনার মেসেজ পেয়েছি। অ্যাকাউন্ট, OTP, অর্ডার বা পেমেন্ট—কোন বিষয়টি জানতে চান?"
+        : "Got your message. Is this about your account, OTP, an order, or payment?";
+    }
+
+    function renderUI() {
+      const t = UI[uiLang];
+      els.langBtn.textContent = t.toggle;
+      els.title.textContent = t.title;
+      els.subtitle.textContent = t.subtitle;
+      els.welcome.textContent = t.welcome;
+      els.label.textContent = t.label;
+      els.input.placeholder = t.placeholder;
+      els.sendBtn.textContent = t.send;
+      els.clearBtn.textContent = t.clear;
+      els.note.textContent = t.note;
+    }
+
+    function renderMessages() {
+      els.chatList.innerHTML = "";
+      for (const m of messages) {
+        const div = document.createElement("div");
+        div.className = `msg ${m.role === "user" ? "user" : "bot"}`;
+        div.textContent = m.text;
+        els.chatList.appendChild(div);
+      }
+      els.chatList.scrollTop = els.chatList.scrollHeight;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    }
+
+    function sendMessage() {
+      const text = els.input.value.trim();
+      if (!text) return;
+      messages.push({ role: "user", text });
+      messages.push({ role: "bot", text: generateReply(text) });
+      els.input.value = "";
+      renderMessages();
+    }
+
+    els.langBtn.addEventListener("click", () => {
+      uiLang = uiLang === "en" ? "bn" : "en";
+      renderUI();
+    });
+    els.sendBtn.addEventListener("click", sendMessage);
+    els.input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    els.clearBtn.addEventListener("click", () => {
+      messages = [
+        { role: "bot", text: uiLang === "bn" ? "চ্যাট ক্লিয়ার করা হয়েছে। কীভাবে সাহায্য করতে পারি?" : "Chat cleared. How can I help?" }
+      ];
+      renderMessages();
+    });
+
+    renderUI();
+    renderMessages();
+  </script>
+</body>
+</html>
