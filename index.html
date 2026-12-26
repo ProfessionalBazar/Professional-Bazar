@@ -108,6 +108,16 @@ td,th{border-color:#555!important;color:#fff!important}
 .bkash-mark{background:#d71920}.nagad-mark{background:#f05a28}.rocket-mark{background:#7b2c91}.upay-mark{background:#0b8f55}
 @media(max-width:480px){.payment-method-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-method-card{min-height:82px}}
 </style>
+
+<style id="pb-profile-subpages-style">
+.profile-page-menu{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.profile-menu-row{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:13px 16px;border:1px solid #555;border-radius:12px;background:#202124;color:#fff;text-align:left;font-weight:800;font-size:15px}
+.profile-menu-row:active,.profile-menu-row:hover{background:#c90018;border-color:#c90018}
+.profile-menu-icon{width:30px;text-align:center;font-size:20px}
+.profile-menu-arrow{margin-left:auto;font-size:25px;color:#fff}
+.profile-subpage>.sectionhead{margin-top:0;gap:10px;flex-wrap:wrap}
+.profile-subpage>.sectionhead .btn{background:#202124;color:#fff;border-color:#555}
+</style>
 </head>
 <body>
 <header class="top">
@@ -144,9 +154,20 @@ td,th{border-color:#555!important;color:#fff!important}
     <input id="photoInput" class="hidden" type="file" accept="image/*" onchange="savePhoto(event)">
   </div>
 
-  <details class="panel profileOption">
-    <summary>② Customer Details</summary>
-    <div class="panel"><h3>Customer Details</h3><p class="muted">আপনার ব্যক্তিগত তথ্য এখানে সংরক্ষণ করুন। ফোন নম্বরটি অ্যাকাউন্ট তৈরির OTP-তে যাচাইকৃত নম্বর।</p>
+
+  <div class="profile-page-menu" aria-label="Profile sections">
+    <button class="profile-menu-row" type="button" onclick="go('profile-customer')"><span class="profile-menu-icon">👤</span><span>② Customer Details</span><span class="profile-menu-arrow">›</span></button>
+    <button class="profile-menu-row" type="button" onclick="go('verification')"><span class="profile-menu-icon">🛡️</span><span>③ Seller Registration / Verification</span><span class="profile-menu-arrow">›</span></button>
+    <button class="profile-menu-row" type="button" onclick="go('profile-database')"><span class="profile-menu-icon">▤</span><span>④ Seller Database</span><span class="profile-menu-arrow">›</span></button>
+    <button class="profile-menu-row" type="button" onclick="go('profile-wallet')"><span class="profile-menu-icon">৳</span><span>⑤ Seller Wallet & Withdraw</span><span class="profile-menu-arrow">›</span></button>
+    <button class="profile-menu-row" type="button" onclick="go('profile-history')"><span class="profile-menu-icon">↻</span><span>⑥ Withdrawal & Request History</span><span class="profile-menu-arrow">›</span></button>
+    <button class="profile-menu-row" type="button" onclick="go('profile-ai')"><span class="profile-menu-icon">✦</span><span>⑦ AI Management</span><span class="profile-menu-arrow">›</span></button>
+  </div>
+</div>
+</section>
+<section class="page profile-subpage" id="page-profile-customer">
+  <div class="sectionhead"><h2>Customer Details</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div>
+  <div class="panel"><h3>Customer Details</h3><p class="muted">আপনার ব্যক্তিগত তথ্য এখানে সংরক্ষণ করুন। ফোন নম্বরটি অ্যাকাউন্ট তৈরির OTP-তে যাচাইকৃত নম্বর।</p>
       <div class="formgrid">
         <div class="field"><label>Customer Name</label><input id="customerName"></div>
         <div class="field"><label>Father's Name</label><input id="customerFather"></div>
@@ -158,25 +179,17 @@ td,th{border-color:#555!important;color:#fff!important}
       </div>
       <div class="actions"><button class="btn primary" onclick="saveCustomerDetails()">Save Customer Details</button></div><p id="customerDetailsStatus" class="muted"></p>
     </div>
-  </details>
-
-  <details class="panel profileOption">
-    <summary>③ Seller</summary>
-    <p class="muted">Seller সুবিধা পেতে Seller Registration / Verification সম্পন্ন করে Admin Approval নিতে হবে।</p>
-    <div class="actions"><button class="btn" onclick="go('verification')">Seller Registration / Verification</button></div>
-  </details>
-
-  <details class="panel profileOption">
-    <summary>④ Seller Database</summary>
-    <div class="sectionhead"><h2>Seller Database</h2><button class="btn" onclick="loadSellerDatabase()">Refresh</button></div>
+</section>
+<section class="page profile-subpage" id="page-profile-database">
+  <div class="sectionhead"><h2>Seller Database</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div>
+  <div class="sectionhead"><h2>Seller Database</h2><button class="btn" onclick="loadSellerDatabase()">Refresh</button></div>
     <div class="panel"><h3>① Add Seller Product</h3><p class="muted">নতুন পণ্য যোগ করুন। অ্যাডমিন অনুমোদনের পর পণ্য প্রকাশিত হবে।</p><button class="btn primary" onclick="openProduct()">+ Add Product</button></div>
     <h4>My Products</h4><div id="sellerProducts" class="empty">লগইন করে Seller Database দেখুন।</div>
     <h4 style="margin-top:18px">My Seller Orders</h4><div id="sellerOrders" class="empty">অর্ডার লোড হয়নি।</div>
-  </details>
-
-  <details class="panel profileOption">
-    <summary>⑤ Seller Wallet &amp; Withdraw</summary>
-    <div class="sectionhead" style="margin-top:0"><h2>Seller Wallet &amp; Withdraw</h2><button class="btn" onclick="loadSellerWallet()">Refresh</button></div>
+</section>
+<section class="page profile-subpage" id="page-profile-wallet">
+  <div class="sectionhead"><h2>Seller Wallet & Withdraw</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div>
+  <div class="sectionhead" style="margin-top:0"><h2>Seller Wallet &amp; Withdraw</h2><button class="btn" onclick="loadSellerWallet()">Refresh</button></div>
     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
       <div class="panel"><div class="muted">Available Balance</div><div class="price" style="font-size:24px" id="sellerAvailable">৳ 0.00</div></div>
       <div class="panel"><div class="muted">Pending Balance</div><div class="price" style="font-size:24px" id="sellerPending">৳ 0.00</div></div>
@@ -197,18 +210,16 @@ td,th{border-color:#555!important;color:#fff!important}
       <div class="field"><label>Account Name</label><input id="withdrawName" placeholder="হিসাবের নাম"></div>
     </div>
     <div class="actions"><button class="btn primary" onclick="requestSellerWithdrawal()">Request Withdrawal</button></div>
-  </details>
-
-  <details class="panel profileOption">
-    <summary>⑥ Withdrawal &amp; Request History</summary>
-    <div class="sectionhead"><h2>Withdrawal &amp; Request History</h2><button class="btn" onclick="loadSellerWallet()">Refresh</button></div>
+</section>
+<section class="page profile-subpage" id="page-profile-history">
+  <div class="sectionhead"><h2>Withdrawal & Request History</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div>
+  <div class="sectionhead"><h2>Withdrawal &amp; Request History</h2><button class="btn" onclick="loadSellerWallet()">Refresh</button></div>
     <p class="muted">আপনার জমা দেওয়া টাকা উত্তোলনের রিকোয়েস্ট, পরিমাণ, মাধ্যম, তারিখ ও বর্তমান স্ট্যাটাস এখানে দেখতে পারবেন।</p>
     <h4>Seller Withdrawal / Request History</h4><div id="sellerWithdrawals" class="empty">এখনো কোনো Withdrawal Request নেই।</div>
-  </details>
-
-  <details class="panel profileOption">
-    <summary>⑦ AI Management</summary>
-    <div class="sectionhead"><h2>✦ AI Manager</h2><span class="status">সবার জন্য</span></div>
+</section>
+<section class="page profile-subpage" id="page-profile-ai">
+  <div class="sectionhead"><h2>AI Management</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div>
+  <div class="sectionhead"><h2>✦ AI Manager</h2><span class="status">সবার জন্য</span></div>
     <div class="panel"><h3>Professional Bazar Smart Assistant</h3><p class="muted">অ্যাকাউন্ট, OTP, পণ্য, অর্ডার, পেমেন্ট বা Seller Verification সম্পর্কে প্রশ্ন করুন।</p>
       <div id="aiChatLog" class="panel" style="min-height:150px;max-height:48vh;overflow:auto;margin:12px 0"><div class="panel" style="background:#333"><b>AI Manager</b><p>আসসালামু আলাইকুম! Professional Bazar-এ আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?</p></div></div>
       <div class="field"><label for="aiMessage">আপনার প্রশ্ন</label><textarea id="aiMessage" rows="2" maxlength="1000" placeholder="আপনার প্রশ্ন লিখুন…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiMessage()}"></textarea></div>
@@ -216,10 +227,8 @@ td,th{border-color:#555!important;color:#fff!important}
       <p class="muted">নোট: এই সংস্করণে AI Manager নিয়মভিত্তিক সহায়তা দেয়; এটি এখনো কোনো জেনারেটিভ AI মডেলের সঙ্গে সংযুক্ত নয়।</p>
     </div>
     <div id="aiAdminPanel" class="hidden"><div class="sectionhead"><h3>Admin Overview</h3><button class="btn" onclick="loadAiManager()">Refresh</button></div><div id="aiAdminSummary" class="panel">Admin data loading…</div><div id="aiAdminTasks" class="panel">Admin task suggestions loading…</div></div>
-  </details>
-</div>
 </section>
-<section class="page" id="page-verification"><div class="sectionhead"><h2>Account Verification</h2></div><div class="panel"><p class="muted">নিচের তথ্য ও NID কার্ডের ছবি জমা দিন। ফোন নম্বর OTP দিয়ে যাচাই করতে হবে। Admin অনুমোদন দিলে Seller Center চালু হবে।</p><div class="formgrid"><div class="field"><label>Full Name</label><input id="kycName"></div><div class="field"><label>Phone Number</label><input id="kycPhone" placeholder="01XXXXXXXXX" inputmode="tel"></div><div class="field"><label>Date of Birth</label><input id="kycDob" type="date"></div><div class="field"><label>Father's Name</label><input id="kycFather"></div><div class="field"><label>Mother's Name</label><input id="kycMother"></div><div class="field"><label>Spouse Name (if applicable)</label><input id="kycSpouse"></div>
+<section class="page" id="page-verification"><div class="sectionhead"><h2>Seller Registration / Verification</h2><button class="btn" type="button" onclick="go('profile')">← Back to Profile</button></div><div class="panel"><p class="muted">নিচের তথ্য ও NID কার্ডের ছবি জমা দিন। ফোন নম্বর OTP দিয়ে যাচাই করতে হবে। Admin অনুমোদন দিলে Seller Center চালু হবে।</p><div class="formgrid"><div class="field"><label>Full Name</label><input id="kycName"></div><div class="field"><label>Phone Number</label><input id="kycPhone" placeholder="01XXXXXXXXX" inputmode="tel"></div><div class="field"><label>Date of Birth</label><input id="kycDob" type="date"></div><div class="field"><label>Father's Name</label><input id="kycFather"></div><div class="field"><label>Mother's Name</label><input id="kycMother"></div><div class="field"><label>Spouse Name (if applicable)</label><input id="kycSpouse"></div>
 <div class="field wide"><label>NID Card Photo Upload (NID কার্ডের ছবি আপলোড)</label></div>
 <div class="field"><label>Front Side / সামনে (Max 5MB)</label><input id="kycNidFront" type="file" accept="image/*"><small id="kycNidFrontName" class="muted">সামনের পাশের ছবি নির্বাচন করুন</small></div>
 <div class="field"><label>Back Side / পেছনে (Max 5MB)</label><input id="kycNidBack" type="file" accept="image/*"><small id="kycNidBackName" class="muted">পেছনের পাশের ছবি নির্বাচন করুন</small></div>
@@ -256,7 +265,7 @@ const CONFIG={endpoint:'https://nyc.cloud.appwrite.io/v1',projectId:'6aea58b2002
 const TABLES={products:'6b0067dd00363a395d67',orders:'6b008ab400142ac16f21',kyc:'6b1131b00007c5386d1d'};
 const {Client,Account,Storage,ID,Permission,Role}=Appwrite;const client=new Client().setEndpoint(CONFIG.endpoint).setProject(CONFIG.projectId);const account=new Account(client);const storage=new Storage(client);let currentUser=null,products=[],kycOtpVerified=false,kycVerifiedPhone='';
 function openReelsUpload(){if(!currentUser){openAuth();return}document.getElementById('reelsUploadModal').classList.add('show')}function previewReelsVideo(e){const f=e.target.files&&e.target.files[0],v=document.getElementById('reelsVideoPreview');if(!f){v.classList.add('hidden');v.removeAttribute('src');return}if(!f.type.startsWith('video/')){toast('একটি ভিডিও ফাইল নির্বাচন করুন');e.target.value='';return}v.src=URL.createObjectURL(f);v.classList.remove('hidden')}function submitReelsVideo(){const f=document.getElementById('reelsVideoFile').files[0];if(!currentUser){openAuth();return}if(!f){toast('আগে একটি ভিডিও নির্বাচন করুন');return}document.getElementById('reelsUploadStatus').textContent='ভিডিও জমা দেওয়ার backend এখনো সংযুক্ত হয়নি। Reels upload ও Admin approval চালু করতে backend integration প্রয়োজন।';toast('Reels upload এখনো backend-এর সঙ্গে সংযুক্ত নয়')}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const el=document.getElementById('page-'+p);(el||document.getElementById('page-coming')).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='orders')loadOrders();if(p==='admin'){loadPending();loadAdminOrders();loadAdminPaymentSettings();}if(p==='profile'){refreshProfile();if(currentUser){loadSellerDatabase();loadSellerWallet();loadAiManager();}}if(p==='verification'){if(currentUser)kycStatus();}window.scrollTo(0,0)}function openAuth(){showLoginForm();document.getElementById('authModal').classList.add('show')}function openProduct(){if(!currentUser)return openAuth();document.getElementById('productModal').classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const el=document.getElementById('page-'+p);(el||document.getElementById('page-coming')).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='orders')loadOrders();if(p==='admin'){loadPending();loadAdminOrders();loadAdminPaymentSettings();}if(p==='profile'){refreshProfile();}if(p==='profile-database'&&currentUser)loadSellerDatabase();if((p==='profile-wallet'||p==='profile-history')&&currentUser)loadSellerWallet();if(p==='profile-ai'&&currentUser)loadAiManager();if(p==='verification'){if(currentUser)kycStatus();}window.scrollTo(0,0)}function openAuth(){showLoginForm();document.getElementById('authModal').classList.add('show')}function openProduct(){if(!currentUser)return openAuth();document.getElementById('productModal').classList.add('show')}function closeModal(id){document.getElementById(id).classList.remove('show')}
 function togglePasswordField(id,eye){const input=document.getElementById(id);if(!input)return;if(input.type==='password'){input.type='text';eye.textContent='👁️';eye.setAttribute('aria-label','Hide password')}else{input.type='password';eye.textContent='🙈';eye.setAttribute('aria-label','Show password')}}
 let registrationOtpVerified=false,registrationVerifiedPhone='';
 try{const savedLoginPhone=localStorage.getItem('pb_remember_phone');if(savedLoginPhone){document.getElementById('loginPhone').value=savedLoginPhone;document.getElementById('rememberLogin').checked=true}}catch(e){}
