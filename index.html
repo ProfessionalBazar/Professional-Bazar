@@ -104,8 +104,8 @@ td,th{border-color:#555!important;color:#fff!important}
 .payment-method-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
 .payment-method-card{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border:1.5px solid #777;border-radius:13px;background:#202124;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
 .payment-method-card.selected{border:2px solid #c90018;box-shadow:0 0 0 2px #c9001830;background:#292a2e}
-.payment-brand-mark{width:42px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;letter-spacing:-1px;color:#fff}
-.bkash-mark{background:#d71920}.nagad-mark{background:#f05a28}.rocket-mark{background:#7b2c91}.upay-mark{background:#0b8f55}
+.payment-brand-mark{width:68px;height:42px;display:block;object-fit:contain;object-position:center;border-radius:6px;background:#fff;padding:3px}
+.payment-method-card>span:last-child{line-height:1.2}
 @media(max-width:480px){.payment-method-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-method-card{min-height:82px}}
 </style>
 
@@ -199,10 +199,10 @@ td,th{border-color:#555!important;color:#fff!important}
       <div class="field"><label>Withdraw Amount (৳)</label><input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="টাকার পরিমাণ"></div>
       <div class="field wide"><label>মাধ্যম নির্বাচন করুন</label>
         <div class="payment-method-cards" role="group" aria-label="Withdrawal payment method">
-          <button class="payment-method-card selected" type="button" data-provider="bKash" onclick="selectWithdrawProvider('bKash',this)" aria-pressed="true"><span class="payment-brand-mark bkash-mark">bK</span><span>bKash</span></button>
-          <button class="payment-method-card" type="button" data-provider="Nagad" onclick="selectWithdrawProvider('Nagad',this)" aria-pressed="false"><span class="payment-brand-mark nagad-mark">N</span><span>Nagad</span></button>
-          <button class="payment-method-card" type="button" data-provider="Rocket" onclick="selectWithdrawProvider('Rocket',this)" aria-pressed="false"><span class="payment-brand-mark rocket-mark">R</span><span>Rocket</span></button>
-          <button class="payment-method-card" type="button" data-provider="Upay" onclick="selectWithdrawProvider('Upay',this)" aria-pressed="false"><span class="payment-brand-mark upay-mark">U</span><span>Upay</span></button>
+          <button class="payment-method-card selected" type="button" data-provider="bKash" onclick="selectWithdrawProvider('bKash',this)" aria-pressed="true"><img class="payment-brand-mark" src="./assets/bkash.png" alt="bKash logo" width="68" height="42" loading="eager" decoding="async"><span>bKash</span></button>
+          <button class="payment-method-card" type="button" data-provider="Nagad" onclick="selectWithdrawProvider('Nagad',this)" aria-pressed="false"><img class="payment-brand-mark" src="./assets/nagad.png" alt="Nagad logo" width="68" height="42" loading="eager" decoding="async"><span>Nagad</span></button>
+          <button class="payment-method-card" type="button" data-provider="Rocket" onclick="selectWithdrawProvider('Rocket',this)" aria-pressed="false"><img class="payment-brand-mark" src="./assets/rocket.png" alt="Rocket logo" width="68" height="42" loading="eager" decoding="async"><span>Rocket</span></button>
+          <button class="payment-method-card" type="button" data-provider="Upay" onclick="selectWithdrawProvider('Upay',this)" aria-pressed="false"><img class="payment-brand-mark" src="./assets/upay.png" alt="Upay logo" width="68" height="42" loading="eager" decoding="async"><span>Upay</span></button>
         </div>
         <select id="withdrawProvider" class="hidden" aria-hidden="true" tabindex="-1"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option></select>
       </div>
